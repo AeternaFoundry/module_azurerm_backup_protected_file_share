@@ -40,6 +40,22 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.backup_protected_file_shares : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.backup_protected_file_shares : (
+        (can(regex("^[0-9a-z-]+$", v.source_file_share_name))) && (length(v.source_file_share_name) >= 3 && length(v.source_file_share_name) <= 63) && (!can(regex("^-", v.source_file_share_name))) && (!can(regex("[-]{2,}", v.source_file_share_name)))
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen; does not allow consecutive hyphens"
+  }
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
