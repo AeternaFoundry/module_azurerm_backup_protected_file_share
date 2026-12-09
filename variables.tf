@@ -7,6 +7,12 @@ Required:
     - resource_group_name
     - source_file_share_name
     - source_storage_account_id
+Optional:
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -15,6 +21,12 @@ EOT
     resource_group_name       = string
     source_file_share_name    = string
     source_storage_account_id = string
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
