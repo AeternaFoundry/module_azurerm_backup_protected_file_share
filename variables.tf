@@ -63,11 +63,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.backup_protected_file_shares : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.source_storage_account_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.backup_protected_file_shares : (
         (can(regex("^[0-9a-z-]+$", v.source_file_share_name))) && (length(v.source_file_share_name) >= 3 && length(v.source_file_share_name) <= 63) && (!can(regex("^-", v.source_file_share_name))) && (!can(regex("[-]{2,}", v.source_file_share_name)))
       )
     ])
     error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; must be between 3 and 63 characters; cannot begin with a hyphen; does not allow consecutive hyphens"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.backup_protected_file_shares : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.backup_policy_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
